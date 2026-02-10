@@ -1,6 +1,6 @@
 """
-ניתוח עם AI מקומי - Ollama
-חינמי לגמרי, רץ על המחשב שלך
+Local AI analysis - Ollama
+Completely free, runs on your machine
 """
 import json
 from typing import List, Dict, Optional
@@ -13,7 +13,7 @@ except ImportError:
 
 
 class LocalLLMAnalyzer:
-    """ניתוח עם LLM מקומי"""
+    """Analysis with local LLM"""
     
     def __init__(self, model: str = "mistral"):
         self.model = model
@@ -23,11 +23,11 @@ class LocalLLMAnalyzer:
             print("⚠️  Ollama not installed. Run: pip install ollama")
     
     def analyze(self, pain_points: List[Dict]) -> Dict:
-        """ניתוח עמוק עם LLM"""
+        """Deep analysis with LLM"""
         if not self.enabled:
             return {'error': 'Ollama not available'}
         
-        # הכנת טקסט לניתוח
+        # Prepare text for analysis
         text = "\n".join([
             f"- [{pp.get('score', 0)}] {pp.get('title', '')}"
             for pp in pain_points[:10]
@@ -55,7 +55,7 @@ Respond in JSON:
             response = ollama.generate(model=self.model, prompt=prompt)
             content = response['response']
             
-            # ניסיון לפרסר JSON
+            # Try to parse JSON
             start = content.find('{')
             end = content.rfind('}') + 1
             if start != -1 and end > start:
@@ -66,7 +66,7 @@ Respond in JSON:
             return {'error': str(e)}
 
 
-# --- בדיקה ---
+# --- Test ---
 if __name__ == "__main__":
     analyzer = LocalLLMAnalyzer()
     

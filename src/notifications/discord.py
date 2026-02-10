@@ -1,6 +1,6 @@
 """
 📢 Discord Notifications
-שליחת התראות לדיסקורד עם עיצוב יפה
+Send alerts to Discord with nice formatting
 """
 import os
 import asyncio
@@ -10,14 +10,14 @@ import httpx
 
 
 class DiscordNotifier:
-    """שליחת התראות לדיסקורד"""
+    """Send alerts to Discord"""
     
-    # צבעים
-    COLOR_SUCCESS = 3066993   # ירוק
-    COLOR_ERROR = 15158332    # אדום
-    COLOR_INFO = 3447003      # כחול
-    COLOR_WARNING = 15844367  # צהוב
-    COLOR_PURPLE = 10181046   # סגול - להזדמנויות
+    # Colors
+    COLOR_SUCCESS = 3066993   # Green
+    COLOR_ERROR = 15158332    # Red
+    COLOR_INFO = 3447003      # Blue
+    COLOR_WARNING = 15844367  # Yellow
+    COLOR_PURPLE = 10181046   # Purple - for opportunities
     
     def __init__(self, webhook_url: str = None):
         self.webhook_url = webhook_url or os.getenv('DISCORD_WEBHOOK_URL')
@@ -34,7 +34,7 @@ class DiscordNotifier:
         fields: List[Dict] = None,
         footer: str = "MoltBook Intelligence Agent"
     ) -> bool:
-        """שליחת הודעה"""
+        """Send a message"""
         if not self.webhook_url:
             return False
         
@@ -76,17 +76,17 @@ class DiscordNotifier:
             return False
     
     async def send_scan_report(self, results: Dict):
-        """שליחת דוח סריקה מלא"""
+        """Send a full scan report"""
         summary = results.get('summary', {})
         
         fields = [
             {
-                "name": "📊 סטטיסטיקות",
-                "value": f"פוסטים: **{summary.get('total_posts', 0)}**\nבעיות: **{summary.get('pain_points_found', 0)}**",
+                "name": "📊 Statistics",
+                "value": f"Posts: **{summary.get('total_posts', 0)}**\nIssues: **{summary.get('pain_points_found', 0)}**",
                 "inline": True
             },
             {
-                "name": "⚡ ציון ממוצע",
+                "name": "⚡ Average Score",
                 "value": f"**{summary.get('avg_score', 0):.1f}**/100",
                 "inline": True
             }
@@ -96,7 +96,7 @@ class DiscordNotifier:
         if summary.get('top_keywords'):
             keywords_text = ", ".join(summary['top_keywords'][:5])
             fields.append({
-                "name": "🔥 מילות מפתח",
+                "name": "🔥 Keywords",
                 "value": f"`{keywords_text}`",
                 "inline": False
             })
@@ -109,42 +109,42 @@ class DiscordNotifier:
                 for pp in pain_points
             ])
             fields.append({
-                "name": "💔 בעיות מובילות",
+                "name": "💔 Top Issues",
                 "value": pp_text,
                 "inline": False
             })
         
         await self.send(
-            title="📊 סריקה הושלמה!",
-            description=f"הסוכן סיים לסרוק את הפורומים",
+            title="📊 Scan Complete!",
+            description="The agent finished scanning the forums",
             color=self.COLOR_SUCCESS,
             fields=fields
         )
     
     async def send_opportunity_alert(self, opportunity: Dict):
-        """התראה על הזדמנות עסקית"""
+        """Alert on a business opportunity"""
         fields = [
-            {"name": "📈 ציון", "value": f"**{opportunity.get('avg_score', 0):.0f}**/100", "inline": True},
-            {"name": "📝 פוסטים", "value": f"**{opportunity.get('related_posts', 0)}**", "inline": True},
-            {"name": "🎯 המלצה", "value": f"**{opportunity.get('recommendation', 'MONITOR')}**", "inline": True}
+            {"name": "📈 Score", "value": f"**{opportunity.get('avg_score', 0):.0f}**/100", "inline": True},
+            {"name": "📝 Posts", "value": f"**{opportunity.get('related_posts', 0)}**", "inline": True},
+            {"name": "🎯 Recommendation", "value": f"**{opportunity.get('recommendation', 'MONITOR')}**", "inline": True}
         ]
         
         if opportunity.get('keywords'):
             fields.append({
-                "name": "🏷️ מילות מפתח",
+                "name": "🏷️ Keywords",
                 "value": ", ".join(opportunity['keywords'][:5]),
                 "inline": False
             })
         
         await self.send(
-            title=f"🚀 הזדמנות: {opportunity.get('pattern', 'Unknown')}",
-            description="זוהתה הזדמנות עסקית פוטנציאלית!",
+            title=f"🚀 Opportunity: {opportunity.get('pattern', 'Unknown')}",
+            description="A potential business opportunity was identified!",
             color=self.COLOR_PURPLE,
             fields=fields
         )
 
 
-# === בדיקה ===
+# === Test ===
 if __name__ == "__main__":
     import asyncio
     
@@ -152,8 +152,8 @@ if __name__ == "__main__":
         notifier = DiscordNotifier()
         
         success = await notifier.send(
-            title="🧪 בדיקת חיבור",
-            description="אם אתה רואה את זה, Discord עובד!",
+            title="🧪 Connection Test",
+            description="If you see this, Discord is working!",
             color=DiscordNotifier.COLOR_SUCCESS
         )
         

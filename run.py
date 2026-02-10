@@ -12,9 +12,9 @@ from src.agent import MoltBookAgent
 
 
 def main():
-    """הרצה ראשית"""
+    """Main entry point"""
     
-    # הגדרות
+    # Configuration
     config = {
         'scan_interval_hours': 6,
         'alert_threshold': 70,
@@ -27,7 +27,7 @@ def main():
         ]
     }
     
-    # בדיקה אם זה demo mode
+    # Check if running in demo mode
     if len(sys.argv) > 1:
         if sys.argv[1] == 'demo':
             print("🎮 Running in DEMO mode (single scan)...")
@@ -41,7 +41,7 @@ def main():
             print(agent.get_stored_report())
             return
     
-    # הרצה רגילה
+    # Normal run
     agent = MoltBookAgent(config)
     
     try:
@@ -56,10 +56,10 @@ def main():
 
 if __name__ == "__main__":
     main()
-    # שליחה לדיסקורד
+    # Send to Discord
 await self.discord.send_scan_report(results)
 
-# התראה על הזדמנויות
+# Alert on opportunities
 for opp in results.get('opportunities', [])[:2]:
     if opp['recommendation'] == 'BUILD':
         await self.discord.send_opportunity_alert(opp)

@@ -1,6 +1,6 @@
 """
 🔬 Smart Analyzer v2.0
-מנתח משופר עם פילטור חכם יותר
+Improved analyzer with smarter filtering
 """
 import re
 from typing import List, Dict
@@ -8,7 +8,7 @@ from collections import Counter
 
 
 class RuleBasedAnalyzer:
-    """ניתוח טקסט מבוסס כללים - גרסה משופרת"""
+    """Rule-based text analysis - improved version"""
     
     # === PAIN PATTERNS ===
     PAIN_PATTERNS = {
@@ -47,9 +47,9 @@ class RuleBasedAnalyzer:
         }
     }
     
-    # === STOP WORDS - רשימה מורחבת! ===
+    # === STOP WORDS - Extended list! ===
     STOP_WORDS = {
-        # מילות יחס באנגלית
+        # English prepositions and common words
         'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
         'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could',
         'should', 'may', 'might', 'must', 'shall', 'can', 'to', 'of', 'in',
@@ -65,12 +65,12 @@ class RuleBasedAnalyzer:
         'since', 'still', 'take', 'think', 'thing', 'things', 'up', 'way',
         'well', 'work', 'your', 'our', 'their', 'his', 'her', 'its', 'my',
         
-        # כינויי גוף
+        # Pronouns
         'i', 'me', 'my', 'myself', 'we', 'our', 'you', 'your', 'he', 'him',
         'she', 'her', 'it', 'its', 'they', 'them', 'what', 'which', 'who',
         'this', 'that', 'these', 'those', 'am',
         
-        # === מילים טכניות לא משמעותיות - זה החלק החשוב! ===
+        # === Non-meaningful technical words - this is the important part! ===
         'http', 'https', 'www', 'com', 'org', 'net', 'io', 'dev', 'co',
         'html', 'css', 'js', 'json', 'xml', 'url', 'uri', 'api',
         'true', 'false', 'null', 'none', 'undefined', 'nan',
@@ -99,10 +99,10 @@ class RuleBasedAnalyzer:
         'ago', 'now', 'today', 'yesterday', 'tomorrow',
         'app', 'apps', 'application', 'applications',
         'version', 'versions', 'release', 'releases',
-        'post', 'posts', 'comment', 'comments', 'thread',
+        'post', 'posts', 'comment', 'comments', 'thread','x2f', 'x27', 'x3a', 'x3d', 
     }
     
-    # === מילות מפתח טכניות משמעותיות ===
+    # === Meaningful technical keywords ===
     MEANINGFUL_TECH = {
         # AI/ML
         'llm', 'gpt', 'claude', 'openai', 'anthropic', 'gemini', 'llama',
@@ -128,20 +128,20 @@ class RuleBasedAnalyzer:
     }
     
     def extract_keywords(self, text: str) -> List[str]:
-        """חילוץ מילות מפתח משמעותיות בלבד"""
+        """Extract meaningful keywords only"""
         words = re.findall(r'\b[a-zA-Z][a-zA-Z0-9_-]{1,}\b', text.lower())
         
-        # סינון stop words
+        # Filter stop words
         filtered = [w for w in words if w not in self.STOP_WORDS and len(w) > 2]
         
-        # מילים טכניות קודם!
+        # Technical words first!
         meaningful = [w for w in filtered if w in self.MEANINGFUL_TECH]
         other = [w for w in filtered if w not in self.MEANINGFUL_TECH]
         
         return meaningful + other[:30]
     
     def detect_patterns(self, text: str) -> Dict[str, int]:
-        """זיהוי patterns של בעיות"""
+        """Detect problem patterns"""
         text_lower = text.lower()
         detected = {}
         
@@ -156,15 +156,15 @@ class RuleBasedAnalyzer:
         return detected
     
     def calculate_score(self, post: Dict, patterns: Dict) -> float:
-        """חישוב ציון"""
+        """Calculate score"""
         score = 0
         
-        # ציון מ-patterns
+        # Score from patterns
         for category, count in patterns.items():
             weight = self.PAIN_PATTERNS[category]['weight']
             score += min(count * weight, 40)
         
-        # ציון מ-engagement
+        # Score from engagement
         engagement = post.get('upvotes', 0) + post.get('comments', 0) * 2
         if engagement > 100:
             score += 25
@@ -175,7 +175,7 @@ class RuleBasedAnalyzer:
         elif engagement > 10:
             score += 4
         
-        # ציון מאורך תוכן
+        # Score from content length
         content_len = len(post.get('content', ''))
         if content_len > 500:
             score += 10
@@ -185,7 +185,7 @@ class RuleBasedAnalyzer:
         return min(score, 100)
     
     def analyze_post(self, post: Dict) -> Dict:
-        """ניתוח פוסט בודד"""
+        """Analyze a single post"""
         text = f"{post.get('title', '')} {post.get('content', '')}"
         patterns = self.detect_patterns(text)
         keywords = self.extract_keywords(text)
@@ -202,7 +202,7 @@ class RuleBasedAnalyzer:
         }
     
     def analyze_batch(self, posts: List[Dict]) -> Dict:
-        """ניתוח קבוצת פוסטים"""
+        """Analyze a batch of posts"""
         results = {
             'analyzed_count': len(posts),
             'pain_points': [],
@@ -224,7 +224,7 @@ class RuleBasedAnalyzer:
         pain_posts.sort(key=lambda x: x['score'], reverse=True)
         results['pain_points'] = pain_posts
         
-        # טרנדים - רק מילים שמופיעות לפחות פעמיים
+        # Trends - only words that appear at least twice
         keyword_counts = Counter(all_keywords)
         results['trends'] = [
             {'keyword': kw, 'count': count}
@@ -232,10 +232,10 @@ class RuleBasedAnalyzer:
             if count >= 1
         ]
         
-        # זיהוי הזדמנויות
+        # Identify opportunities
         results['opportunities'] = self._identify_opportunities(pain_posts)
         
-        # סיכום
+        # Summary
         results['summary'] = {
             'total_posts': len(posts),
             'pain_points_found': len(pain_posts),
@@ -246,7 +246,7 @@ class RuleBasedAnalyzer:
         return results
     
     def _identify_opportunities(self, pain_points: List[Dict]) -> List[Dict]:
-        """זיהוי הזדמנויות"""
+        """Identify opportunities"""
         opportunities = []
         pattern_groups = {}
         
@@ -278,7 +278,7 @@ class RuleBasedAnalyzer:
         return opportunities[:10]
 
 
-# === בדיקה ===
+# === Test ===
 if __name__ == "__main__":
     analyzer = RuleBasedAnalyzer()
     

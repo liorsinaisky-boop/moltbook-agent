@@ -1,5 +1,5 @@
 """
-HackerNews Collector - API חינמי לגמרי
+HackerNews Collector - Completely free API
 """
 import asyncio
 from typing import List, Dict
@@ -8,7 +8,7 @@ from .base import BaseCollector
 
 
 class HackerNewsCollector(BaseCollector):
-    """איסוף פוסטים מ-HackerNews"""
+    """Collect posts from HackerNews"""
     
     BASE_URL = "https://hacker-news.firebaseio.com/v0"
     
@@ -17,26 +17,26 @@ class HackerNewsCollector(BaseCollector):
         return "hackernews"
     
     async def collect(self, limit: int = 30) -> List[Dict]:
-        """איסוף top stories"""
+        """Collect top stories"""
         posts = []
         
         async with httpx.AsyncClient() as client:
             try:
-                # שליפת רשימת ה-IDs
+                # Fetch list of story IDs
                 response = await client.get(
                     f"{self.BASE_URL}/topstories.json",
                     timeout=30
                 )
                 story_ids = response.json()[:limit]
                 
-                # שליפת כל סיפור
+                # Fetch each story
                 for story_id in story_ids:
                     try:
                         post = await self._fetch_story(client, story_id)
                         if post:
                             posts.append(post)
                     except Exception as e:
-                        continue  # דילוג על שגיאות בודדות
+                        continue  # Skip individual errors
                 
                 print(f"  📥 HackerNews: {len(posts)} posts")
                 
@@ -46,7 +46,7 @@ class HackerNewsCollector(BaseCollector):
         return posts
     
     async def _fetch_story(self, client: httpx.AsyncClient, story_id: int) -> Dict:
-        """שליפת סיפור בודד"""
+        """Fetch a single story"""
         response = await client.get(
             f"{self.BASE_URL}/item/{story_id}.json",
             timeout=10
@@ -69,7 +69,7 @@ class HackerNewsCollector(BaseCollector):
         return self.normalize_post(raw_post)
 
 
-# --- בדיקה ---
+# --- Test ---
 if __name__ == "__main__":
     import asyncio
     

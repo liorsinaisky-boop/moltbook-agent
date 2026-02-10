@@ -1,6 +1,6 @@
 """
-RAG מקומי עם ChromaDB - חינמי!
-מאפשר חיפוש סמנטי על הפוסטים
+Local RAG with ChromaDB - Free!
+Enables semantic search on posts
 """
 from typing import List, Dict, Optional
 
@@ -13,7 +13,7 @@ except ImportError:
 
 
 class LocalVectorStore:
-    """Vector store מקומי"""
+    """Local vector store"""
     
     def __init__(self, persist_dir: str = "data/chroma"):
         if not HAS_CHROMA:
@@ -28,7 +28,7 @@ class LocalVectorStore:
         )
     
     def add_documents(self, posts: List[Dict]) -> int:
-        """הוספת מסמכים"""
+        """Add documents"""
         if not self.enabled:
             return 0
         
@@ -40,7 +40,7 @@ class LocalVectorStore:
         return len(ids)
     
     def search(self, query: str, top_k: int = 5) -> List[Dict]:
-        """חיפוש סמנטי"""
+        """Semantic search"""
         if not self.enabled:
             return []
         
@@ -59,23 +59,23 @@ class LocalVectorStore:
         ]
     
     def count(self) -> int:
-        """ספירת מסמכים"""
+        """Count documents"""
         if not self.enabled:
             return 0
         return self.collection.count()
 
 
-# --- בדיקה ---
+# --- Test ---
 if __name__ == "__main__":
     store = LocalVectorStore("test_chroma")
     
-    # הוספה
+    # Add documents
     store.add_documents([
         {'id': '1', 'title': 'OAuth problems', 'content': 'Having issues with authentication'},
         {'id': '2', 'title': 'LLM monitoring', 'content': 'Need better observability for models'}
     ])
     
-    # חיפוש
+    # Search
     results = store.search("authentication issues")
     print(f"Found: {len(results)} results")
     for r in results:

@@ -1,5 +1,5 @@
 """
-מנהל כל ה-collectors
+Manager for all collectors
 """
 import asyncio
 from typing import List, Dict
@@ -8,7 +8,7 @@ from .hackernews import HackerNewsCollector
 
 
 class CollectorManager:
-    """מנהל איסוף מכל המקורות"""
+    """Manages collection from all sources"""
     
     def __init__(self, subreddits: List[str] = None):
         self.collectors = [
@@ -17,7 +17,7 @@ class CollectorManager:
         ]
     
     async def collect_all(self, limit_per_source: int = 30) -> List[Dict]:
-        """איסוף מכל המקורות"""
+        """Collect from all sources"""
         all_posts = []
         
         print("🔍 Starting collection...")
@@ -33,7 +33,7 @@ class CollectorManager:
         return all_posts
 
 
-# --- בדיקה ---
+# --- Test ---
 if __name__ == "__main__":
     async def test():
         manager = CollectorManager(subreddits=["Python"])

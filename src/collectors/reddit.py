@@ -1,5 +1,5 @@
 """
-Reddit Collector - איסוף מ-Reddit (חינמי, ללא API key)
+Reddit Collector - Collects from Reddit (free, no API key required)
 """
 import asyncio
 from typing import List, Dict
@@ -8,7 +8,7 @@ from .base import BaseCollector
 
 
 class RedditCollector(BaseCollector):
-    """איסוף פוסטים מ-Reddit"""
+    """Collect posts from Reddit"""
     
     BASE_URL = "https://www.reddit.com"
     
@@ -19,15 +19,15 @@ class RedditCollector(BaseCollector):
             "LocalLLaMA"
         ]
         self.headers = {
-            'User-Agent': 'MoltBookAgent/1.0 (Educational Project)'
-        }
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+}
     
     @property
     def source_name(self) -> str:
         return "reddit"
     
     async def collect(self, limit: int = 30) -> List[Dict]:
-        """איסוף פוסטים מכל ה-subreddits"""
+        """Collect posts from all subreddits"""
         all_posts = []
         posts_per_sub = limit // len(self.subreddits)
         
@@ -38,7 +38,7 @@ class RedditCollector(BaseCollector):
                     all_posts.extend(posts)
                     print(f"  📥 r/{subreddit}: {len(posts)} posts")
                     
-                    # Rate limiting - Reddit דורש המתנה בין בקשות
+                    # Rate limiting - Reddit requires waiting between requests
                     await asyncio.sleep(2)
                     
                 except Exception as e:
@@ -48,7 +48,7 @@ class RedditCollector(BaseCollector):
     
     async def _fetch_subreddit(self, client: httpx.AsyncClient, 
                                 subreddit: str, limit: int) -> List[Dict]:
-        """שליפת פוסטים מ-subreddit בודד"""
+        """Fetch posts from a single subreddit"""
         url = f"{self.BASE_URL}/r/{subreddit}/hot.json"
         
         response = await client.get(
@@ -66,7 +66,7 @@ class RedditCollector(BaseCollector):
         for child in data.get('data', {}).get('children', []):
             post_data = child.get('data', {})
             
-            # דילוג על פוסטים מוצמדים או שאין להם תוכן
+            # Skip pinned posts or posts without content
             if post_data.get('stickied'):
                 continue
             
@@ -87,12 +87,12 @@ class RedditCollector(BaseCollector):
         return posts
 
 
-# --- בדיקה ---
+# --- Test ---
 if __name__ == "__main__":
     import asyncio
     
     async def test():
-        collector = RedditCollector(["Python"])  # subreddit לבדיקה
+        collector = RedditCollector(["Python"])  # Test subreddit
         posts = await collector.collect(limit=5)
         
         print(f"\n✅ Collected {len(posts)} posts")

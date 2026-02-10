@@ -1,26 +1,26 @@
 """
-Base class לכל ה-collectors
+Base class for all collectors
 """
 from abc import ABC, abstractmethod
 from typing import List, Dict
 
 
 class BaseCollector(ABC):
-    """מחלקת בסיס לאיסוף נתונים"""
+    """Base class for data collection"""
     
     @property
     @abstractmethod
     def source_name(self) -> str:
-        """שם המקור"""
+        """Source name"""
         pass
     
     @abstractmethod
     async def collect(self, limit: int = 30) -> List[Dict]:
-        """איסוף פוסטים"""
+        """Collect posts"""
         pass
     
     def normalize_post(self, raw_post: Dict) -> Dict:
-        """נרמול פוסט לפורמט אחיד"""
+        """Normalize post to a unified format"""
         return {
             'id': raw_post.get('id', ''),
             'title': raw_post.get('title', ''),
